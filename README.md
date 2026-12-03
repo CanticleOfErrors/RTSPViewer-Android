@@ -4,11 +4,11 @@ RTSP Wall plays several live RTSP feeds with VideoLAN LibVLC 3.7.7. This package
 
 ## Install the signed Android app
 
-1. On an Android 6.0 or newer device, open the release, expand **Assets**, and download **RTSP-Wall-1.7-release.apk**. GitHub Version 2.0 ships the verified Android build 1.7 (version code 8). [Version 2.0 release and APK](https://github.com/CanticleOfErrors/RTSPViewer-Android/releases/tag/v2.0)
+1. On an Android 6.0 or newer device, open the release, expand **Assets**, and download **RTSP-Wall-2.0-release.apk** (version code 9). [Version 2.0 release and APK](https://github.com/CanticleOfErrors/RTSPViewer-Android/releases/tag/v2.0)
 2. Tap the downloaded APK. On Android 8 or newer, if prompted, tap **Settings**, enable **Allow from this source** for the browser or file manager opening the file, then go back. On Android 6 or 7, use **Settings → Security → Unknown sources** or allow the single installation if offered.
 3. Tap **Install** or **Update**, then **Open**. Turn the installation permission back off if you enabled it. On Android 8 or newer, search Settings for **Install unknown apps** and select the same browser or file manager. [Android installation guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution)
 
-Installing over signed 1.6 preserves the saved camera configuration. The release verification covers the APK signature, token privacy, camera sessions during edits, and Android compatibility. [Test results](docs/verification-1.7.md)
+Installing over signed 1.7 preserves the saved camera configuration. The release verification covers the APK signature, token privacy, camera sessions during edits, and Android compatibility. [Test results](docs/verification-2.0.md)
 
 ## Use the wall
 

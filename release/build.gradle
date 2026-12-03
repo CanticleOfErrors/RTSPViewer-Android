@@ -23,8 +23,8 @@ android {
         applicationId 'org.videolan.vlc.rtspwall'
         minSdk = 23
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "2.0"
     }
 
     sourceSets.main.java.srcDirs = ['../src', 'src/main/java']
