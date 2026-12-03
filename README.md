@@ -2,13 +2,23 @@
 
 RTSP Wall plays several live RTSP feeds with VideoLAN LibVLC 3.7.7. This package contains the standalone, least-privilege Android app and an overlay that adds the same wall screen to a custom VLC for Android source build.
 
+## Install the signed Android app
+
+1. On an Android 6.0 or newer device, open the release, expand **Assets**, and download **RTSP-Wall-1.7-release.apk**. GitHub Version 2.0 ships the verified Android build 1.7 (version code 8). [Version 2.0 release and APK](https://github.com/CanticleOfErrors/RTSPViewer-Android/releases/tag/v2.0)
+2. Tap the downloaded APK. On Android 8 or newer, if prompted, tap **Settings**, enable **Allow from this source** for the browser or file manager opening the file, then go back. On Android 6 or 7, use **Settings → Security → Unknown sources** or allow the single installation if offered.
+3. Tap **Install** or **Update**, then **Open**. Turn the installation permission back off if you enabled it. On Android 8 or newer, search Settings for **Install unknown apps** and select the same browser or file manager. [Android installation guidance](https://developer.android.com/distribute/marketing-tools/alternative-distribution)
+
+Installing over signed 1.6 preserves the saved camera configuration. The release verification covers the APK signature, token privacy, camera sessions during edits, and Android compatibility. [Test results](docs/verification-1.7.md)
+
 ## Use the wall
 
-Open **Streams** to configure the first camera. **Connection** takes its name, camera IP address, RTSP port, and stream path. Tap **Next** for optional credentials, audio, and watchdog settings. **Back** returns to the connection fields and keeps your draft. Tap **Add stream** to stage it in the list. Use **Add New Stream** for additional cameras, or tap a name to edit it. **Apply** saves the entire list and wall settings together. **Cancel** on the list discards staged edits. The form supports up to 16 streams and opens one camera editor at a time.
+Open **Streams** to configure the first camera. **Connection** takes its name, camera IP address, RTSP port, and stream path. Tap **Next** for optional credentials, audio, and watchdog settings. **Back** returns to the connection fields and keeps your draft. Tap **Add stream** to stage it in the list. Use **Add New Stream** for additional cameras, or tap a name to edit it. **Apply** saves the entire list and wall settings together. Editing a camera replaces only its player. Other feeds keep their RTSP connections, mute selections, and watchdog history. A change to the shared network cache or effective transport reconnects all feeds. **Cancel** on the list discards staged edits. The form supports up to 16 streams and opens one camera editor at a time.
 
 Tap a camera video to focus it. The **‹** and **›** buttons step through configured cameras in order and wrap at either end. The name and position appear between them. Switching cameras keeps each feed’s audio selection, player, and watchdog running. Pinch to zoom from 1× to 4× and drag to pan. **Reset zoom** returns to 1× and **All cameras** returns to the grid. To magnify every tile together, choose **Fullscreen** on the grid and pinch the wall itself. Entering or leaving focus resets that mode’s zoom.
 
 Use **Reconnect if audio stalls** for feeds with audio and clear it for video-only feeds. A positive **Frozen image timeout** enables a separate watchdog for frames that keep arriving with the same image. The image check compares a 48 × 27 view of newly rendered frames. The wall samples at most four tiles in each 250 ms poll, so larger grids have a longer gap between samples. A small timestamp or noise can reset the timeout, and a genuinely static scene can trigger it. **Wall settings** contains transport, cache, startup, retry, worker-stall, and fullscreen options.
+
+The wall disables native LibVLC logging on its own playback engine because connection errors can contain signed camera URLs. Each tile still displays connection and watchdog failures.
 
 Android keeps the screen on while the wall is visible, including while a configured camera reconnects. When you leave the wall, Android resumes its normal screen timeout. A native worker that stops responding consumes its playback slot until cleanup finishes or the process is restarted.
 

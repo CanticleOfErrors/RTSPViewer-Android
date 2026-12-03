@@ -156,8 +156,9 @@ public class RtspWallActivity extends Activity {
         ENGINE_WORKER.execute(() -> {
             LibVLC candidate = null;
             try {
+                // Native errors can include the full RTSP URL, including access tokens.
                 candidate = new LibVLC(application, new ArrayList<>(Arrays.asList(
-                        "--audio-resampler=soxr", "--stats", "--no-volume-save", "--no-video-title-show")));
+                        "--verbose=-1", "--quiet", "--audio-resampler=soxr", "--stats", "--no-volume-save", "--no-video-title-show")));
                 // Warming fontconfig avoids blocking the first video output on the system font scan.
                 candidate.buildFontCache();
                 engine = candidate;
@@ -299,20 +300,38 @@ public class RtspWallActivity extends Activity {
 
     private void applyConfig(WallConfig next) {
         networkConfigChanged(next);
+        WallConfig previous = activeConfig;
         activeConfig = next;
-        focusCamera(null);
-        wallViewport.reset();
-        for (Tile tile : tiles) tile.dispose();
-        tiles.clear();
-        grid.removeAllViews();
         workerTimeout = next.workerMs;
+        boolean keepPlayers = previous != null && previous.cachingMs == next.cachingMs &&
+                (cameraFirewall() || previous.tcp == next.tcp);
+        List<Tile> unused = new ArrayList<>(tiles);
+        tiles.clear();
         for (WallConfig.Stream camera : next.streams) {
-            Tile tile = new Tile(next, camera);
-            tiles.add(tile);
-            grid.addView(tile.view);
+            Tile match = null;
+            if (keepPlayers) {
+                for (int i = 0; i < unused.size(); i++) {
+                    if (unused.get(i).camera.sameAs(camera)) {
+                        match = unused.remove(i);
+                        break;
+                    }
+                }
+            }
+            tiles.add(match != null ? match : new Tile(camera));
+        }
+        if (unused.contains(focused)) focusCamera(null);
+        for (Tile tile : unused) {
+            tile.dispose();
+            grid.removeView(tile.view);
+        }
+        // Reorder attached children in place. Detaching a TextureView would retire its player.
+        for (Tile tile : tiles) {
+            if (tile.view.getParent() == null) grid.addView(tile.view);
+            else grid.bringChildToFront(tile.view);
         }
         empty.setVisibility(View.GONE);
-        setFullscreen(next.fullscreen);
+        if (previous == null || previous.fullscreen != next.fullscreen) setFullscreen(next.fullscreen);
+        else updateZoomMode();
     }
 
     private void setFullscreen(boolean enabled) {
@@ -540,7 +559,6 @@ public class RtspWallActivity extends Activity {
     }
 
     private final class Tile implements TextureView.SurfaceTextureListener {
-        final WallConfig settings;
         final WallConfig.Stream camera;
         final LinearLayout view = new LinearLayout(RtspWallActivity.this);
         final TextView state = new TextView(RtspWallActivity.this);
@@ -555,8 +573,7 @@ public class RtspWallActivity extends Activity {
         long retryAt, retryMs = 1000, retiringSince;
         double aspect = 16.0 / 9;
 
-        Tile(WallConfig settings, WallConfig.Stream camera) {
-            this.settings = settings;
+        Tile(WallConfig.Stream camera) {
             this.camera = camera;
             audible = camera.audio;
             sample = camera.imageFreezeMs == 0 ? null :
@@ -609,7 +626,7 @@ public class RtspWallActivity extends Activity {
             }
             if (retiring != null && retiring.cleaned) retiring = null;
             if (retiring != null) {
-                if (now - retiringSince >= settings.workerMs &&
+                if (now - retiringSince >= activeConfig.workerMs &&
                         !"Worker stalled".contentEquals(state.getText())) {
                     state.setText("Worker stalled");
                     Log.e(TAG, "A wall player's teardown stalled");
@@ -637,7 +654,7 @@ public class RtspWallActivity extends Activity {
                 setState("Live");
                 retryMs = 1000;
             }
-            String failure = current.watch.failure(now);
+            String failure = current.watch.failure(now, activeConfig);
             if (failure != null) retry(failure);
         }
 
@@ -655,16 +672,16 @@ public class RtspWallActivity extends Activity {
                 return;
             }
             setState("Connecting");
-            Attempt current = new Attempt(new PlaybackWatch(now, settings, camera));
+            Attempt current = new Attempt(new PlaybackWatch(now, camera));
             attempt = current;
             try {
                 current.media = new Media(playbackEngine, Uri.parse(camera.url));
-                current.media.addOption(":network-caching=" + settings.cachingMs);
+                current.media.addOption(":network-caching=" + activeConfig.cachingMs);
                 if (!camera.username.isEmpty()) {
                     current.media.addOption(":rtsp-user=" + camera.username);
                     current.media.addOption(":rtsp-pwd=" + camera.password);
                 }
-                current.media.addOption((cameraFirewall() || settings.tcp) ? ":rtsp-tcp" : ":no-rtsp-tcp");
+                current.media.addOption((cameraFirewall() || activeConfig.tcp) ? ":rtsp-tcp" : ":no-rtsp-tcp");
                 current.media.setHWDecoderEnabled(true, false);
                 MediaPlayer player = new MediaPlayer(playbackEngine);
                 current.player = player;
@@ -702,7 +719,7 @@ public class RtspWallActivity extends Activity {
         private void retry(String reason) {
             setState(reason + " · retrying");
             retryAt = SystemClock.uptimeMillis() + retryMs;
-            retryMs = Math.min(retryMs * 2, settings.retryMaxMs);
+            retryMs = Math.min(retryMs * 2, activeConfig.retryMaxMs);
             retire();
         }
 

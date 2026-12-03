@@ -7,11 +7,26 @@ from pathlib import Path
 
 MODULE = Path("application/vlc-android")
 ACTIVITY = "org.videolan.vlc.gui.rtspwall.RtspWallActivity"
-# Updating a pristine 1.5 overlay is safe. Preserve locally modified sources.
+# Only replace known, unmodified files from previous overlay releases.
 PREVIOUS_SOURCES = {
-    "CameraEditor.java": "bf75b4aec87822584d3de0b838ad369a2f45c6569b129ba092121e613e7b9655",
-    "RtspWallActivity.java": "7a9e60790eada57107f7355ba7dd9545446a602b6b184e4abdeefbf1d227b3ea",
-    "WallConfig.java": "d27d3abc9610596d6e59c0b9025b631d0fb8f6fd7ea8b9b8f9b93fb42aacdd19",
+    "CameraEditor.java": {
+        "bf75b4aec87822584d3de0b838ad369a2f45c6569b129ba092121e613e7b9655",
+        "fb51992d6258a615522f2677c774b4d8fe7ec0284140719b965cd58ff899046b",
+    },
+    "PlaybackWatch.java": {
+        "8aeb7a6e4db1c1c4cbec055a61ccc7aa64288686530f11191dc38dc56bd37614",
+    },
+    "RtspWallActivity.java": {
+        "7a9e60790eada57107f7355ba7dd9545446a602b6b184e4abdeefbf1d227b3ea",
+        "815c5aeb4be1640ce600c7efd9298f5d9c2c3ca381ef1f51af7ced9b71206ee2",
+    },
+    "WallConfig.java": {
+        "d27d3abc9610596d6e59c0b9025b631d0fb8f6fd7ea8b9b8f9b93fb42aacdd19",
+        "56cfe193eee97248af646ca0ce408fb4610703f236906bbb45495add057bd928",
+    },
+    "ZoomFrame.java": {
+        "9dc399fd3ffb74a1721b48dda3160aa7e3ee62ad40fbeb0e32f8f69fa216aafd",
+    },
 }
 MENU_ANCHOR = "    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {"
 MENU = """    private val rtspWallMenuId = android.view.View.generateViewId()
@@ -72,7 +87,7 @@ def install(root, check):
         destination = module / "src" / file.relative_to(source)
         text = file.read_text(encoding="utf-8")
         if destination.exists() and destination.read_text(encoding="utf-8") != text:
-            if hashlib.sha256(destination.read_bytes()).hexdigest() != PREVIOUS_SOURCES.get(file.name):
+            if hashlib.sha256(destination.read_bytes()).hexdigest() not in PREVIOUS_SOURCES.get(file.name, ()):
                 raise ValueError(f"Refusing to overwrite a modified source file at {destination}")
         writes[destination] = text
 

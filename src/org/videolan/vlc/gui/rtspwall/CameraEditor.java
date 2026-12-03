@@ -60,7 +60,8 @@ final class CameraEditor {
         body.addView(scroll, new LinearLayout.LayoutParams(-1, -2, 1));
         error = new TextView(activity);
         error.setTextColor(0xffffb4a9);
-        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
+            error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         body.addView(error);
     }
 

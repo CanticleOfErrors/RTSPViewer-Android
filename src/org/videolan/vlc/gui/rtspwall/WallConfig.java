@@ -46,6 +46,12 @@ final class WallConfig {
             this.name = name;
             this.audio = audio;
         }
+
+        boolean sameAs(Stream other) {
+            return name.equals(other.name) && url.equals(other.url) &&
+                    username.equals(other.username) && password.equals(other.password) &&
+                    audio == other.audio && watchAudio == other.watchAudio && imageFreezeMs == other.imageFreezeMs;
+        }
     }
 
     private static final class Settings {
@@ -212,11 +218,7 @@ final class WallConfig {
                 streams.size() != other.streams.size())
             return false;
         for (int i = 0; i < streams.size(); i++) {
-            Stream a = streams.get(i), b = other.streams.get(i);
-            if (!a.name.equals(b.name) || !a.url.equals(b.url) ||
-                    !a.username.equals(b.username) || !a.password.equals(b.password) ||
-                    a.audio != b.audio || a.watchAudio != b.watchAudio || a.imageFreezeMs != b.imageFreezeMs)
-                return false;
+            if (!streams.get(i).sameAs(other.streams.get(i))) return false;
         }
         return true;
     }

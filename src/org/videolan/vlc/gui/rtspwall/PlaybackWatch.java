@@ -4,15 +4,13 @@ import java.util.Arrays;
 
 final class PlaybackWatch {
     private final long started;
-    private final WallConfig config;
     private final WallConfig.Stream stream;
     private long videoAt = -1, audioAt = -1, imageChanged = -1, imageSampleAt = -1;
     private int displayed, decodedAudio;
     private int[] previousImage;
 
-    PlaybackWatch(long now, WallConfig config, WallConfig.Stream stream) {
+    PlaybackWatch(long now, WallConfig.Stream stream) {
         started = now;
-        this.config = config;
         this.stream = stream;
     }
 
@@ -41,16 +39,16 @@ final class PlaybackWatch {
         return videoAt >= 0 && (!stream.watchAudio || audioAt >= 0);
     }
 
-    String failure(long now) {
-        if (stalled(now, videoAt)) return "Video stalled";
-        if (stream.watchAudio && stalled(now, audioAt)) return "Audio stalled";
+    String failure(long now, WallConfig config) {
+        if (stalled(now, videoAt, config)) return "Video stalled";
+        if (stream.watchAudio && stalled(now, audioAt, config)) return "Audio stalled";
         if (stream.imageFreezeMs > 0 && videoAt >= 0 && imageSampleAt >= 0 &&
                 imageSampleAt - imageChanged >= stream.imageFreezeMs)
             return "Image frozen";
         return null;
     }
 
-    private boolean stalled(long now, long lastProgress) {
+    private boolean stalled(long now, long lastProgress, WallConfig config) {
         return lastProgress < 0 ? now - started >= config.startupMs
                                 : now - lastProgress >= config.freezeMs;
     }

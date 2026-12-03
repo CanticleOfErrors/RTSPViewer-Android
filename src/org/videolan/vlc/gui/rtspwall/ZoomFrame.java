@@ -1,6 +1,7 @@
 package org.videolan.vlc.gui.rtspwall;
 
 import android.content.Context;
+import android.os.Build;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
@@ -46,7 +47,7 @@ final class ZoomFrame extends FrameLayout {
                 return true;
             }
         });
-        detector.setQuickScaleEnabled(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) detector.setQuickScaleEnabled(false);
     }
 
     void setTarget(View child) {
