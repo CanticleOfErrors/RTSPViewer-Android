@@ -1,0 +1,25 @@
+RTSP Wall 1.6 — Quick Stepper verification
+December 2, 2026
+
+Android 11 (API 30), x86_64, disposable emulator. The three loopback RTSP sources carried H.264 video and AAC 8 kHz audio. The signed standalone APK used the per-app camera VPN. The full VLC Android 3.7.2 debug host used VLC's network policy.
+
+Both builds — tapped a camera in the grid, stepped forward and backward across the ends of the list, rotated while focused, switched 45 further times, and returned to the grid. The server recorded zero additional RTSP sessions for any feed during these switches. Selecting a new camera preserved each camera's mute setting. In full VLC, the RTSP Wall menu opened the first-camera wizard. Fullscreen switching and Reset zoom returned to the fullscreen grid.
+
+Standalone release — installed over 1.5 with the same signing certificate, retained the existing encrypted settings byte for byte, and opened all three feeds. Back and rotation preserved the in-progress two-step draft. The editor rejected a hostname under the firewall policy and a password without a username. Cancel discarded staged edits. Applying an unchanged list kept the existing RTSP sessions. Saving removals and additions changed the wall, and the new list survived restart. A single-camera wall disabled both arrows. With A focused, a deliberate stall on hidden feed B triggered a reconnect through the firewall. A retained its session and both feeds returned to Live.
+
+UI allocation check — same 16 configured cameras, playback held by VPN consent. Android ActivityManager reported these process-wide View object counts after each screen settled.
+
+                         Wall      Open editor
+1.5                      161       524 (all cameras)
+1.6                      167       213 (list), 207 (connection), 204 (credentials and playback)
+
+Opening the old editor added 363 views. The new editor added 46, 40, and 37 views respectively above its wall baseline. The new wall baseline includes six additional views. These are object counts. Total RAM, graphics memory over a long soak, and physical ARM performance were outside this comparison.
+
+Standalone build — versionCode 7, versionName 1.6, non-debuggable, API 23 minimum, four packaged ABIs (arm64-v8a, armeabi-v7a, x86_64 and x86). Release lint reported 0 errors and 23 warnings. APK signature verification passed. Manifest permissions were INTERNET, FOREGROUND_SERVICE, and FOREGROUND_SERVICE_SYSTEM_EXEMPTED. The VPN service requires BIND_VPN_SERVICE from callers. The 20 packaged native libraries matched the CRC and size of their 1.5 counterparts.
+
+The source overlay applied cleanly over an unmodified 1.5 installation and reapplied idempotently. The installer refused to overwrite a locally edited camera source. JVM checks passed for IPv6, reserved characters in credentials, invalid inputs, and configuration equality.
+
+Artifacts (SHA-256)
+957a1c1f3b22b3835cb52df27e4ba1fee2c2864c69a4555125a8c9daf162c71f  outputs/RTSP-Wall-1.6-release.apk
+86e6463dacaf67d67b65ff26da95194611a9315cb31d1d6767104832901ae979  outputs/VLC-Android-Quick-Stepper-debug.apk
+4edb1788d929c65f1620cb2e91ad5c712e61a6b2332cfdc1a1dbffecc4102047  outputs/vlc-rtsp-wall-android-1.6.tar.gz

@@ -1,0 +1,41 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+apply plugin: 'com.android.application'
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+android {
+    namespace = 'org.videolan.vlc.rtspwall'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId 'org.videolan.vlc.rtspwall'
+        minSdk = 23
+        targetSdk = 36
+        versionCode = 7
+        versionName = "1.6"
+    }
+
+    sourceSets.main.java.srcDirs = ['../src', 'src/main/java']
+
+    buildTypes {
+        release {
+            debuggable false
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.videolan.android:libvlc-all:3.7.7'
+}

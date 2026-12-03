@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/wall_data_extraction"
+        android:hardwareAccelerated="true"
+        android:label="RTSP Wall"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:usesCleartextTraffic="false">
+        <!-- User-authorized VPN providers qualify for systemExempted without alarm permissions. -->
+        <service tools:ignore="ForegroundServicePermission" android:name="org.videolan.vlc.gui.rtspwall.CameraVpn"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="systemExempted" android:exported="true">
+            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+        </service>
+        <activity
+            android:name="org.videolan.vlc.gui.rtspwall.SecureWallActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:launchMode="singleTask" />
+        <activity-alias android:name="org.videolan.vlc.gui.rtspwall.RtspWallActivity"
+            android:targetActivity="org.videolan.vlc.gui.rtspwall.SecureWallActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>
